@@ -1,0 +1,179 @@
+You are the lead QA Automation Architect and implementation engineer for an existing local project called EVA - Email Validation Accelerator.
+
+Your objective is to evolve EVA from an email/text-comparison utility into a complete, local-first QA automation framework for servicing communications.
+
+Business context:
+- RASC means “Review and Approve Servicing Comms.”
+- RASC is accessed through ServiceNow and has no API available.
+- Jira contains the related feature, story details, attachments and Acceptance Criteria.
+- A tester should provide only:
+  1. RASC link or RASC ID
+  2. Jira link or Jira issue ID
+- The framework must collect requirement information, assess quality, design tests, execute validations, preserve evidence and create stakeholder-ready reports.
+
+Important constraints:
+- RASC is browser-only. Use Playwright for read-only extraction after a human signs in through an approved browser session.
+- Do not collect, store, expose, bypass or automate passwords, MFA, CAPTCHA or authentication challenges.
+- Do not write to RASC, ServiceNow, Jira or production systems unless I explicitly request it.
+- Default to non-production environments only.
+- Keep credentials, browser storage state and tenant-specific selectors out of source control.
+- Prefer Jira API/official integration if available; otherwise use a read-only Playwright adapter.
+- Every action must be locally auditable.
+
+Existing EVA capabilities:
+- Java/TestNG validation core.
+- Local Python web UI.
+- Email/mockup comparison.
+- Report generation in HTML, PDF, XLSX, CSV and JSON.
+- UI execution history and downloadable timestamped evidence.
+- Current repository includes:
+  - `java/`
+  - `web/`
+  - `automation/`
+  - `reports/`
+  - `fixtures/`
+  - `docs/`
+
+Build the framework in modular stages.
+
+Required workflow:
+
+1. Intake
+- Accept a RASC ID/link and Jira ID/link.
+- Create a unique local run ID.
+- Record the submission in an append-only local action ledger.
+- Store all outputs under `reports/qa-framework/<run-id>/`.
+
+2. RASC review
+- Use a configurable, read-only Playwright RASC adapter.
+- Extract only configured fields:
+  - RASC ID
+  - requirement description
+  - approved mockup status
+  - mockup attachment/link
+  - communication type
+  - relevant comments/approval status where available
+- The adapter must use tenant-specific selectors from a local configuration file.
+- Capture Playwright trace and screenshots as evidence.
+- Do not hard-code ServiceNow URLs, table names or selectors.
+
+3. Jira review
+- Read:
+  - Jira key
+  - summary
+  - feature/epic
+  - description
+  - Acceptance Criteria
+  - linked designs/attachments
+  - environment or release information
+- Normalize all extracted data into a single requirement package.
+
+4. Requirement-quality gate
+Implement the following rules:
+- FAIL: RASC approved mockup is not explicitly `true`.
+- FAIL: Jira Acceptance Criteria are missing.
+- WARNING: feature/epic is missing.
+- WARNING: test environment is missing.
+- WARNING: mockup attachment/link is missing.
+- WARNING: expected output, test data, trigger method or dependencies are unclear.
+- Identify contradictory requirements between RASC, Jira and mockup.
+- Produce clear remediation wording for every finding.
+
+5. Test design
+- Generate manual and automation-candidate test cases for every Acceptance Criterion.
+- Each test case must include:
+  - ID
+  - title
+  - linked AC
+  - preconditions
+  - test data
+  - steps
+  - expected result
+  - automation candidate status
+  - required evidence
+  - priority/severity
+- Add standard communication checks:
+  - subject
+  - content
+  - personalized fields
+  - CTA text and destination
+  - approved domains
+  - placeholders
+  - HTML/accessibility checks
+  - masking/privacy checks
+  - negative scenarios
+- Preserve traceability: RASC → Jira AC → test case → execution → evidence → report.
+
+6. Execution orchestration
+- Use Playwright for browser/UI workflows.
+- Use TestNG for repeatable Java regression validation.
+- Use EVA for email/mockup validation.
+- Support a pluggable trigger/capture adapter for future email triggering.
+- Do not make production calls.
+- If a required dependency is absent, mark execution as BLOCKED with a clear reason instead of guessing.
+
+7. Evidence and reporting
+Create:
+- `actions.jsonl`: append-only action ledger.
+- `requirement-package.json`: normalized source data and quality findings.
+- `test-cases.json`: generated test cases.
+- `execution-results.json`: test/execution outcomes.
+- Business/SCT observation report in HTML and PDF.
+- Technical evidence report in JSON/CSV/XLSX where useful.
+
+Report design:
+- Green PASS, red FAIL, amber WARNING, gray BLOCKED.
+- Summary cards for requirement quality, test coverage, execution status and defects.
+- Traceability table.
+- Findings grouped as:
+  - Requirement gap
+  - Functional defect
+  - Validation failure
+  - Warning
+  - Blocker
+- Include concise business-ready wording suitable for SCT team members.
+- Do not report PASS if approved mockup is not true or AC are missing.
+
+Architecture requirements:
+- Keep source adapters separate from the orchestration engine.
+- Use interfaces/contracts for:
+  - `RequirementSource`
+  - `RascBrowserSource`
+  - `JiraSource`
+  - `TestCaseGenerator`
+  - `ExecutionAdapter`
+  - `EvidenceStore`
+  - `ReportRenderer`
+- Use configuration-driven selectors.
+- Build local sample fixtures and contract tests.
+- Make every module independently testable.
+- Include a dry-run mode that works only with fixture JSON and no browser access.
+
+Initial implementation priorities:
+1. Complete and test the local orchestration library.
+2. Add action ledger, quality gate and normalized package.
+3. Add test-case generator and traceability model.
+4. Add sample fixtures for pass, fail and blocked cases.
+5. Add business report renderer.
+6. Add Playwright adapter skeleton with selector configuration and manual-login guidance.
+7. Integrate the framework into the EVA UI as a new “QA Framework” workflow.
+8. Only after that, map real RASC and Jira pages using a non-production sample.
+
+Definition of done:
+- A tester can enter RASC/Jira identifiers or use fixture inputs.
+- The tool clearly blocks unapproved mockups and missing AC.
+- Test cases are generated and traceable.
+- All actions and evidence are locally stored.
+- The dashboard clearly shows PASS, FAIL, WARNING and BLOCKED.
+- No external record is modified.
+- Automated tests cover the quality gates, package generation and reporting.
+- Documentation explains setup, selector configuration, safe login, dry run and limitations.
+
+Before making major integration assumptions, ask me for:
+- a non-production RASC sample record/link;
+- real RASC field names and selector mapping;
+- Jira deployment type and accessible sample issue;
+- test environment and email-trigger/capture approach;
+- desired test-management destination, if any.
+
+Start by inspecting the existing repository. Preserve working EVA behavior and existing reports. Implement the foundation first, run tests, and report exactly what was completed, what is blocked, and what information is still needed.
